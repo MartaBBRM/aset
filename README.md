@@ -56,6 +56,11 @@ aset.OutOfRangeError: 100 + 10 = 110 is outside 0 to 104
 Pieces alone cannot show that a result left the range, so to refuse it aset rebuilds the
 numbers and checks the exact result. That is slower, and never wrong.
 
+aset is built for correctness, learning and modelling, not for speed: in Python, plain
+ints are faster than pieces in either mode. Residue arithmetic pays off in hardware, where
+each clock is its own narrow channel and no carry crosses between them; wrapping
+arithmetic below works that way, clock by clock, without rebuilding the numbers.
+
 If you want results to wrap around like a clock (10 o'clock plus 5 hours is 3 o'clock),
 as in modular arithmetic, say so:
 
