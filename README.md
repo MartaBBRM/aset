@@ -1,4 +1,4 @@
-# aset
+# Aset
 
 **Split a number into remainders, compute on them, and rebuild it.** Even when some
 remainders are lost or wrong, as long as a few spare ones were kept.
