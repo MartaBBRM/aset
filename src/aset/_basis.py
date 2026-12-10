@@ -313,6 +313,7 @@ class Basis:
         Pieces alone cannot show that a result left the range (110 and 5 look the same on
         clocks 3, 5 and 7), so unless the basis wraps, both numbers are rebuilt and the
         exact result is checked. That costs speed and buys never returning a wrong number.
+        Rebuilding already checked the pieces, so the checked result is simply split again.
         """
         for pieces in (first, second):
             if _is_sequence(pieces) and any(piece is None for piece in pieces):
@@ -327,6 +328,7 @@ class Basis:
                     f"is outside 0 to {printable(self.capacity - 1)}"
                 )
                 raise OutOfRangeError(msg)
+            return self.split(result)
         left_pieces = self._check_pieces(first)
         right_pieces = self._check_pieces(second)
         # Both were checked against the same clocks, so they line up position by position.
