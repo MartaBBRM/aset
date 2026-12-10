@@ -61,12 +61,14 @@ class Overflow(Enum):
     """What arithmetic does with a result outside 0 to capacity - 1."""
 
     REFUSE = "refuse"
-    """Raise OutOfRangeError: a result outside the range is a mistake, not another number."""
+    """Raise OutOfRangeError: a result outside the range is a mistake, not another number.
+    To tell, both numbers are rebuilt and the exact result is checked."""
 
     WRAP = "wrap"
     """Count like a clock: 10 o'clock plus 5 hours is 3 o'clock. Results are taken
-    modulo the capacity, as in modular arithmetic. Not possible with spare clocks, which
-    rely on wrong numbers falling outside the range."""
+    modulo the capacity, as in modular arithmetic, and worked out clock by clock without
+    rebuilding the numbers. Not possible with spare clocks, which rely on wrong numbers
+    falling outside the range."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -270,7 +272,7 @@ class Basis:
         raise InvalidPiecesError(msg)
 
     def add(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
-        """Add two numbers given as pieces, clock by clock, and return the sum's pieces.
+        """Add two numbers given as pieces, and return the sum's pieces.
 
         Example:
             >>> clocks = Basis(3, 5, 7)
@@ -282,7 +284,7 @@ class Basis:
         return self._combine(first, second, operator.add, "+")
 
     def subtract(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
-        """Subtract the second number from the first, clock by clock.
+        """Subtract the second number from the first, both given as pieces.
 
         Example:
             >>> clocks = Basis(3, 5, 7)
@@ -292,7 +294,7 @@ class Basis:
         return self._combine(first, second, operator.sub, "-")
 
     def multiply(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
-        """Multiply two numbers given as pieces, clock by clock.
+        """Multiply two numbers given as pieces, and return the product's pieces.
 
         Example:
             >>> clocks = Basis(3, 5, 7)
@@ -308,7 +310,7 @@ class Basis:
         operation: Callable[[int, int], int],
         symbol: str,
     ) -> tuple[int, ...]:
-        """Combine two numbers' pieces clock by clock, refusing results outside the range.
+        """Combine two numbers given as pieces: exactly if refusing, clock by clock if wrapping.
 
         Pieces alone cannot show that a result left the range (110 and 5 look the same on
         clocks 3, 5 and 7), so unless the basis wraps, both numbers are rebuilt and the

@@ -30,8 +30,7 @@ This is a residue number system (RNS), and with spare clocks a redundant one (RR
 
 ## Arithmetic on the pieces
 
-Pieces can be added, subtracted and multiplied clock by clock, without rebuilding the
-numbers first:
+Pieces can be added, subtracted and multiplied, and the result comes back as pieces:
 
 ```python
 >>> sum_pieces = clocks.add(clocks.split(23), clocks.split(10))
