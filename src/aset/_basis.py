@@ -284,7 +284,7 @@ class Basis:
         return self._combine(first, second, operator.add, "+")
 
     def subtract(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
-        """Subtract the second number from the first, both given as pieces.
+        """Subtract the second number from the first and return the difference's pieces.
 
         Example:
             >>> clocks = Basis(3, 5, 7)
@@ -310,7 +310,9 @@ class Basis:
         operation: Callable[[int, int], int],
         symbol: str,
     ) -> tuple[int, ...]:
-        """Combine two numbers given as pieces: exactly if refusing, clock by clock if wrapping.
+        """Combine two numbers given as pieces, the way the basis's overflow chooses.
+
+        Refusing bases work on the rebuilt numbers, wrapping ones clock by clock.
 
         Pieces alone cannot show that a result left the range (110 and 5 look the same on
         clocks 3, 5 and 7), so unless the basis wraps, both numbers are rebuilt and the
