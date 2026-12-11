@@ -133,6 +133,10 @@ class Basis:
     readings, so the readings are enough to get the number back. The product of the main
     clocks is the basis's :attr:`capacity`.
 
+    Sizes, numbers and pieces may be ints or other whole numbers such as NumPy integers,
+    and pieces may come in any ordered collection, such as a NumPy array. What comes back
+    is always plain ints in tuples.
+
     Spare clocks are insurance. They do not widen the range of numbers: only 0 up to
     :attr:`capacity` - 1 are used, so a lost piece (up to one per spare clock) can be left
     out and the rest still points to a single number. Each spare must be bigger than

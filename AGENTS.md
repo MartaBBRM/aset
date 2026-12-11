@@ -23,8 +23,9 @@ they shape, so they cannot drift away from it.
 
 1. **Zero runtime dependencies.** The standard library only. Dev tools go in the `dev`
    dependency group.
-2. **Exact arithmetic.** Integers only: no `float` anywhere in library logic. Reject floats
-   and bools at the API boundary.
+2. **Exact arithmetic.** Integers only: no `float` anywhere in library logic. Take whole
+   numbers through `__index__` (so NumPy integers work) and ordered collections such as
+   NumPy arrays, without depending on NumPy. Reject floats and bools at the API boundary.
 3. **Fail loudly.** Invalid input raises the package's own exception (subclassing the
    matching built-in, e.g. `ValueError`). Never wrap around, truncate or guess silently:
    a value outside the range the pieces can hold is an error, not a different number.

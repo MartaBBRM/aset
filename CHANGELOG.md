@@ -24,6 +24,9 @@ First public release.
 - `Basis.add`, `Basis.subtract` and `Basis.multiply` on pieces. `Overflow.REFUSE` (the
   default) refuses a result outside the range; `Overflow.WRAP` wraps it around, as in
   modular arithmetic, and cannot be combined with spare clocks.
+- Clock sizes, numbers and pieces may be ints or other whole numbers such as NumPy
+  integers, and spares and pieces may come in any ordered collection, such as a NumPy
+  array. NumPy is not a dependency.
 - `AsetError`, the base of `InvalidBasisError`, `InvalidPiecesError` and
   `OutOfRangeError`, which are also `ValueError`. Values of the wrong type raise
   `TypeError`.
