@@ -3,7 +3,7 @@
 **Split a number into remainders, compute on them, and rebuild it.** Even when some
 remainders are lost or wrong, as long as a few spare ones were kept.
 
-> Status: early development (`0.1.0.dev0`). The API may still change.
+> Status: alpha (`0.1.0`). The API may still change before 1.0.
 
 ## The idea, on clocks
 
