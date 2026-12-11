@@ -8,7 +8,7 @@ Notable changes to aset. The format follows
 
 ## [0.1.0] - 2026-12-11
 
-First public release.
+First public release, on PyPI as `aset-rns` and imported as `aset`.
 
 ### Added
 

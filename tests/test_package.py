@@ -1,12 +1,9 @@
-from importlib.metadata import PackageNotFoundError, version
-
-import pytest
+from importlib.metadata import version
 
 import aset
 from aset import AsetError, InvalidBasisError, InvalidPiecesError, OutOfRangeError
 
 
-@pytest.mark.xfail(strict=True, raises=PackageNotFoundError)
 def test_installed_version_matches_source() -> None:
     # PyPI does not allow the name "aset", so the package is published as aset-rns.
     assert version("aset-rns") == aset.__version__

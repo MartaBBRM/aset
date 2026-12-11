@@ -29,7 +29,7 @@ jobs:
       - run: make gate
       - run: uv build
       - name: Check that the tag matches the package version
-        run: test -f "dist/aset-${TAG#v}.tar.gz"
+        run: test -f "dist/aset_rns-${TAG#v}.tar.gz"
         env:
           TAG: ${{ github.ref_name }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/aset/
+      url: https://pypi.org/project/aset-rns/
     permissions:
       id-token: write # Trusted Publishing (no stored token) and attestations (PEP 740)
     steps:

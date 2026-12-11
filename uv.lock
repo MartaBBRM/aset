@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "aset"
+name = "aset-rns"
 source = { editable = "." }
 
 [package.dev-dependencies]

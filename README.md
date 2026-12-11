@@ -8,10 +8,11 @@ remainders are lost or wrong, as long as a few spare ones were kept.
 ## Install
 
 ```sh
-pip install aset
+pip install aset-rns
 ```
 
-or `uv add aset`. Requires Python 3.11 or newer; no other dependencies.
+or `uv add aset-rns`, and then `import aset`: PyPI does not allow the name `aset` itself.
+Requires Python 3.11 or newer; no other dependencies.
 
 ## The idea, on clocks
 
