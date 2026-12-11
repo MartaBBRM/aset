@@ -11,21 +11,12 @@ Thank you for helping. Bug reports, questions and pull requests are all welcome.
 
 ## Making a change
 
-```sh
-uv sync
-make install-hooks  # checks on commit, the full gate on push
-make gate           # must pass before you open a pull request
-```
+[`AGENTS.md`](AGENTS.md) has the setup, the conventions and the quality gate;
+[`CODE_REVIEW.md`](CODE_REVIEW.md) says what a review looks at. GitHub Actions runs the
+same gate on pull requests, and the tests on every supported Python.
 
-GitHub Actions runs the same gate on every pull request, and the tests on every supported
-Python.
-
-- Read [`AGENTS.md`](AGENTS.md) for the conventions and
-  [`CODE_REVIEW.md`](CODE_REVIEW.md) for what a review looks at.
-- Write the test first and watch it fail for the right reason; say that reason in the
-  pull request.
-- One logical change per commit, with a message like `fix: refuse ...` or
-  `docs: explain ...`: a type, then what the change does, in the imperative.
+- In the pull request, say how each new test failed before the change, and why that was
+  the right failure.
 - Add a line to [`CHANGELOG.md`](CHANGELOG.md) under `Unreleased` for anything a user
   would notice.
 
