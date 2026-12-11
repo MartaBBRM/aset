@@ -1,0 +1,28 @@
+# Changelog
+
+Notable changes to aset. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-11
+
+First public release.
+
+### Added
+
+- `Basis`: the clocks a number is split on, each of 2 hours or more and no two sharing a
+  factor, with optional spare clocks, each bigger than every main clock.
+- `split` and `join`: cut a number from 0 to `capacity` - 1 into pieces and rebuild it.
+  Up to one piece per spare clock may be lost (`None`); pieces that disagree are refused,
+  never turned into a wrong number.
+- `recover` and `Recovery`: correct wrong pieces, two spare clocks per wrong piece, and
+  say which positions were wrong.
+- `add`, `subtract` and `multiply` on pieces. `Overflow.REFUSE` (the default) refuses a
+  result outside the range; `Overflow.WRAP` wraps it around, as in modular arithmetic.
+- `AsetError` and its subclasses `InvalidBasisError`, `InvalidPiecesError` and
+  `OutOfRangeError`, all also `ValueError`.
+
+[Unreleased]: https://github.com/MartaBBRM/aset/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MartaBBRM/aset/releases/tag/v0.1.0

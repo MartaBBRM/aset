@@ -38,6 +38,7 @@ classifiers = [
 [project.urls]
 Source = "https://github.com/MartaBBRM/aset"
 Issues = "https://github.com/MartaBBRM/aset/issues"
+Changelog = "https://github.com/MartaBBRM/aset/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

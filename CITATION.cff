@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use aset in your work, please cite it as below."
+title: "aset: split a number into remainders, compute on them, and rebuild it"
+type: software
+authors:
+  - family-names: "Błahuta"
+    given-names: "Marta"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-11"
+repository-code: "https://github.com/MartaBBRM/aset"
+keywords:
+  - chinese remainder theorem
+  - residue number system
+  - redundant residue number system
+  - modular arithmetic
+  - error correction
+  - fault tolerance
