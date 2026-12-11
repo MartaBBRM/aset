@@ -8,7 +8,7 @@ even when some pieces are lost or wrong if spare pieces were kept.
 from aset._basis import Basis, Overflow, Recovery
 from aset._errors import AsetError, InvalidBasisError, InvalidPiecesError, OutOfRangeError
 
-__version__ = "0.1.0"
+__version__ = "0.1.1.dev0"
 
 __all__ = [
     "AsetError",

@@ -32,9 +32,10 @@ same gate on pull requests, and the tests on every supported Python.
    goes to PyPI through Trusted Publishing with signed attestations: no token is stored
    anywhere.
 4. Create the GitHub release for the tag.
-5. Start the next version: in a pull request, set `__version__` to the next minor
-   version with `.dev0`, e.g. `0.2.0.dev0`, so a build from `main` never passes for the
-   published release.
+5. Start the next version: in a pull request, set `__version__` to the next version with
+   `.dev0`, so a build from `main` never passes for the published release: the next
+   patch version (e.g. `0.1.1.dev0`) while only fixes are planned, the next minor version
+   (e.g. `0.2.0.dev0`) once new features are.
 
 ## License
 
