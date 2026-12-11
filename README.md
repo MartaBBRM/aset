@@ -3,7 +3,7 @@
 **Split a number into remainders, compute on them, and rebuild it.** Even when some
 remainders are lost or wrong, as long as a few spare ones were kept.
 
-> Status: alpha (`0.1.0`). The API may still change before 1.0.
+> Status: alpha. The API may still change before 1.0.
 
 ## Install
 
