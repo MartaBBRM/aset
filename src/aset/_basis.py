@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import operator
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from enum import Enum
 from itertools import combinations
 from math import gcd, prod
+from typing import SupportsIndex
 
 from aset._errors import InvalidBasisError, InvalidPiecesError, OutOfRangeError, printable
 
@@ -16,29 +18,60 @@ _SMALLEST_CLOCK = 2
 always shows 0."""
 
 
-def _is_int(value: object) -> bool:
-    """Ints, but not bools: True is not a clock with one hour."""
-    return isinstance(value, int) and not isinstance(value, bool)
+def _whole(value: object) -> int | None:
+    """Return a whole number (an int, a NumPy integer) as a plain int; None for anything else.
+
+    Bools are not whole numbers here: True is not a clock with one hour.
+    """
+    if isinstance(value, bool) or not isinstance(value, SupportsIndex):
+        return None
+    if isinstance(value, int):
+        # int.__index__ unwraps subclasses without calling methods they may override.
+        return int.__index__(value)
+    try:
+        return operator.index(value)
+    except TypeError:
+        # Some objects offer __index__ only for some values, such as a NumPy array
+        # holding one float: those are not whole numbers.
+        return None
 
 
-def _is_sequence(value: object) -> bool:
-    """Ordered collections such as tuples and lists, but not text."""
-    return isinstance(value, Sequence) and not isinstance(value, (str, bytes))
+def _in_order(values: object) -> tuple[object, ...] | None:
+    """Return an ordered collection (tuple, list, NumPy array) as a tuple; None otherwise.
+
+    Text and bytes iterate as characters and small ints, and sets and dicts lose the order
+    of the clocks, so none of them is taken.
+    """
+    if isinstance(values, (str, bytes, bytearray, AbstractSet, Mapping)):
+        return None
+    if not isinstance(values, Iterable):
+        return None
+    return tuple(values)
 
 
-def _clock_sizes(sizes: Sequence[int]) -> tuple[int, ...]:
-    """Check that every clock size is an int of at least 2; return them as plain ints."""
+def _pieces(pieces: object) -> tuple[object, ...]:
+    """Take pieces from an ordered collection, refusing anything that is not one."""
+    given = _in_order(pieces)
+    if given is None:
+        msg = f"pieces must be a sequence of ints, got {type(pieces).__name__}"
+        raise TypeError(msg)
+    return given
+
+
+def _clock_sizes(sizes: Iterable[object]) -> tuple[int, ...]:
+    """Check that every clock size is a whole number of at least 2; return them as ints."""
+    plain = []
     for size in sizes:
-        if not _is_int(size):
+        whole = _whole(size)
+        if whole is None:
             msg = f"a clock size must be an int, got {type(size).__name__}"
             raise TypeError(msg)
-    # int.__index__ unwraps subclasses without calling methods they may override.
-    plain = tuple(int.__index__(size) for size in sizes)
+        plain.append(whole)
     for size in plain:
         if size < _SMALLEST_CLOCK:
             msg = f"a clock needs at least {_SMALLEST_CLOCK} hours, got {printable(size)}"
             raise InvalidBasisError(msg)
-    return plain
+    return tuple(plain)
 
 
 def _rebuild(readings: Sequence[tuple[int, int]]) -> int:
@@ -132,17 +165,21 @@ class Basis:
     """What arithmetic does with a result outside the range: refuse it unless told to wrap."""
 
     def __init__(
-        self, *clocks: int, spares: Sequence[int] = (), overflow: Overflow = Overflow.REFUSE
+        self,
+        *clocks: SupportsIndex,
+        spares: Iterable[SupportsIndex] = (),
+        overflow: Overflow = Overflow.REFUSE,
     ) -> None:
         """Check the clocks and keep them in the order given."""
         if not clocks:
             msg = "a basis needs at least one clock"
             raise InvalidBasisError(msg)
-        if not _is_sequence(spares):
+        given_spares = _in_order(spares)
+        if given_spares is None:
             msg = f"spares must be a sequence of clock sizes, got {type(spares).__name__}"
             raise TypeError(msg)
         main_sizes = _clock_sizes(clocks)
-        spare_sizes = _clock_sizes(spares)
+        spare_sizes = _clock_sizes(given_spares)
         largest = max(main_sizes)
         for size in spare_sizes:
             if size < largest:
@@ -183,7 +220,7 @@ class Basis:
         """
         return prod(self.clocks)
 
-    def split(self, number: int) -> tuple[int, ...]:
+    def split(self, number: SupportsIndex) -> tuple[int, ...]:
         """Cut *number* into pieces: what each clock shows, main clocks first, then spares.
 
         Only 0 up to :attr:`capacity` - 1 can be split: a bigger number would show the
@@ -193,10 +230,10 @@ class Basis:
             >>> Basis(3, 5, 7).split(23)
             (2, 3, 2)
         """
-        if not _is_int(number):
+        value = _whole(number)
+        if value is None:
             msg = f"a number to split must be an int, got {type(number).__name__}"
             raise TypeError(msg)
-        value = int.__index__(number)
         if not 0 <= value < self.capacity:
             msg = (
                 f"{printable(value)} is outside 0 to {printable(self.capacity - 1)}, "
@@ -205,7 +242,7 @@ class Basis:
             raise OutOfRangeError(msg)
         return tuple(value % size for size in self._all_clocks())
 
-    def join(self, pieces: Sequence[int | None]) -> int:
+    def join(self, pieces: Iterable[SupportsIndex | None]) -> int:
         """Rebuild the number from its pieces, one per clock, main clocks first.
 
         A lost piece is given as None. Up to one piece per spare clock may be lost. Pieces
@@ -220,17 +257,9 @@ class Basis:
             >>> Basis(3, 5, 7, spares=(11,)).join((2, None, 2, 1))
             23
         """
-        readings = self._check_pieces(pieces)
-        number = _rebuild([(reading, size) for _, reading, size in readings])
-        if number >= self.capacity:
-            msg = (
-                f"the pieces disagree: no number from 0 to {printable(self.capacity - 1)} "
-                "shows all of them, so at least one piece is wrong"
-            )
-            raise InvalidPiecesError(msg)
-        return number
+        return self._number(self._check_pieces(pieces))
 
-    def recover(self, pieces: Sequence[int | None]) -> Recovery:
+    def recover(self, pieces: Iterable[SupportsIndex | None]) -> Recovery:
         """Rebuild the number like :meth:`join`, correcting wrong pieces and saying which.
 
         Spare clocks are a budget: a lost piece costs one, a wrong piece costs two to find
@@ -271,7 +300,9 @@ class Basis:
         msg = "the pieces disagree, and more of them are wrong than the spare clocks can correct"
         raise InvalidPiecesError(msg)
 
-    def add(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
+    def add(
+        self, first: Iterable[SupportsIndex], second: Iterable[SupportsIndex]
+    ) -> tuple[int, ...]:
         """Add two numbers given as pieces, and return the sum's pieces.
 
         Example:
@@ -283,7 +314,9 @@ class Basis:
         """
         return self._combine(first, second, operator.add, "+")
 
-    def subtract(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
+    def subtract(
+        self, first: Iterable[SupportsIndex], second: Iterable[SupportsIndex]
+    ) -> tuple[int, ...]:
         """Subtract the second number from the first and return the difference's pieces.
 
         Example:
@@ -293,7 +326,9 @@ class Basis:
         """
         return self._combine(first, second, operator.sub, "-")
 
-    def multiply(self, first: Sequence[int], second: Sequence[int]) -> tuple[int, ...]:
+    def multiply(
+        self, first: Iterable[SupportsIndex], second: Iterable[SupportsIndex]
+    ) -> tuple[int, ...]:
         """Multiply two numbers given as pieces, and return the product's pieces.
 
         Example:
@@ -305,8 +340,8 @@ class Basis:
 
     def _combine(
         self,
-        first: Sequence[int],
-        second: Sequence[int],
+        first: Iterable[SupportsIndex],
+        second: Iterable[SupportsIndex],
         operation: Callable[[int, int], int],
         symbol: str,
     ) -> tuple[int, ...]:
@@ -317,14 +352,17 @@ class Basis:
         Pieces alone cannot show that a result left the range (110 and 5 look the same on
         clocks 3, 5 and 7), so unless the basis wraps, both numbers are rebuilt and the
         exact result is checked. That costs speed and buys never returning a wrong number.
-        Rebuilding already checked the pieces, so the checked result is simply split again.
+        The pieces are checked once, then either rebuilt or combined; the checked result is
+        simply split again.
         """
-        for pieces in (first, second):
-            if _is_sequence(pieces) and any(piece is None for piece in pieces):
+        given = (_pieces(first), _pieces(second))
+        for pieces in given:
+            if any(piece is None for piece in pieces):
                 msg = "arithmetic needs every piece: rebuild lost ones with recover first"
                 raise InvalidPiecesError(msg)
+        left_pieces, right_pieces = (self._check_pieces(pieces) for pieces in given)
         if self.overflow is Overflow.REFUSE:
-            left, right = self.join(first), self.join(second)
+            left, right = self._number(left_pieces), self._number(right_pieces)
             result = operation(left, right)
             if not 0 <= result < self.capacity:
                 msg = (
@@ -333,19 +371,26 @@ class Basis:
                 )
                 raise OutOfRangeError(msg)
             return self.split(result)
-        left_pieces = self._check_pieces(first)
-        right_pieces = self._check_pieces(second)
         # Both were checked against the same clocks, so they line up position by position.
         return tuple(
             operation(reading, right_pieces[position][1]) % size
             for position, (_, reading, size) in enumerate(left_pieces)
         )
 
-    def _check_pieces(self, pieces: Sequence[int | None]) -> tuple[tuple[int, int, int], ...]:
+    def _number(self, readings: tuple[tuple[int, int, int], ...]) -> int:
+        """Rebuild the number from checked readings, refusing pieces that disagree."""
+        number = _rebuild([(reading, size) for _, reading, size in readings])
+        if number >= self.capacity:
+            msg = (
+                f"the pieces disagree: no number from 0 to {printable(self.capacity - 1)} "
+                "shows all of them, so at least one piece is wrong"
+            )
+            raise InvalidPiecesError(msg)
+        return number
+
+    def _check_pieces(self, pieces: Iterable[object]) -> tuple[tuple[int, int, int], ...]:
         """Refuse pieces that do not match the clocks; return (position, piece, clock) triples."""
-        if not _is_sequence(pieces):
-            msg = f"pieces must be a sequence of ints, got {type(pieces).__name__}"
-            raise TypeError(msg)
+        pieces = _pieces(pieces)
         clocks = self._all_clocks()
         if len(pieces) != len(clocks):
             msg = f"expected {len(clocks)} pieces, one per clock, got {len(pieces)}"
@@ -364,10 +409,10 @@ class Basis:
             piece = pieces[index]
             if piece is None:
                 continue
-            if not _is_int(piece):
+            reading = _whole(piece)
+            if reading is None:
                 msg = f"a piece must be an int or None, got {type(piece).__name__}"
                 raise TypeError(msg)
-            reading = int.__index__(piece)
             if not 0 <= reading < size:
                 msg = (
                     f"piece {printable(reading)} does not fit on clock {printable(size)}, "
