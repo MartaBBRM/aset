@@ -138,6 +138,11 @@ make install-hooks  # checks on commit, the full gate on push
 make gate           # lint, strict type checks, tests with coverage and doctests
 ```
 
+`make mutate` runs mutation testing and `make gate-matrix` runs the tests on every
+supported Python. To propose a change, see
+[`CONTRIBUTING.md`](https://github.com/MartaBBRM/aset/blob/main/CONTRIBUTING.md). For what changed in each
+release, see [`CHANGELOG.md`](https://github.com/MartaBBRM/aset/blob/main/CHANGELOG.md).
+
 ## License
 
 [MIT](https://github.com/MartaBBRM/aset/blob/main/LICENSE) © 2026 Marta Błahuta
