@@ -41,6 +41,9 @@ Python.
    goes to PyPI through Trusted Publishing with signed attestations: no token is stored
    anywhere.
 4. Create the GitHub release for the tag.
+5. Start the next version: in a pull request, set `__version__` to the next minor
+   version with `.dev0`, e.g. `0.2.0.dev0`, so a build from `main` never passes for the
+   published release.
 
 ## License
 
