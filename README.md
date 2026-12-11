@@ -5,6 +5,14 @@ remainders are lost or wrong, as long as a few spare ones were kept.
 
 > Status: alpha (`0.1.0`). The API may still change before 1.0.
 
+## Install
+
+```sh
+pip install aset
+```
+
+or `uv add aset`. Requires Python 3.11 or newer; no other dependencies.
+
 ## The idea, on clocks
 
 Take three clocks with 3, 5 and 7 hours on their faces, all starting at zero. After 23
